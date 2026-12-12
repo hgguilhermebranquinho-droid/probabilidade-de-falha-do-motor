@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alerta de Falha de Motores — Diagnóstico Térmico</title>
+  <link href="https://fonts.cdnfonts.com/css/fashion-fetish" rel="stylesheet" />
+  <style>
+    :root {
+      /* Tipografia: estritamente duas famílias */
+      --font-display: "Fashion Fetish Small Caps", "Fashion Fetish Light", "Segoe UI Light", sans-serif;
+      --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      /* Paleta Pastel Nobre & Superfícies com Contraste Real */
+      --bg-canvas: #f7f3ee;
+      --bg-silk: #f1ebe3;
+      --surface-pearl: #fffcf8;
+      --surface-blush: #f5ede6;
+      --surface-espresso: #2b2420;
+      --surface-espresso-soft: #382f2a;
+
+      --ink-primary: #241e1a;
+      --ink-secondary: #5c5149;
+      --ink-muted: #86796e;
+      --ink-ivory: #faf6f0;
+      --ink-champagne: #dec39f;
+
+      --accent-gold: #9e7b56;
+      --accent-gold-bright: #c59b6d;
+      --border-hairline: #e2d8cc;
+      --border-strong: #cbbda9;
+
+      /* Estados semânticos em tons pastel nobres */
+      --normal-bg: #eaf1ec;
+      --normal-border: #b3cbbd;
+      --normal-ink: #27533d;
+      --normal-accent: #3d7a5b;
+
+      --alert-bg: #f8eae8;
+      --alert-border: #ddb1ac;
+      --alert-ink: #842b2b;
+      --alert-accent: #a83838;
+
+      --curve-ink: #344e4a;
+      --shadow-soft: 0 14px 36px rgba(43, 36, 32, 0.055);
+      --shadow-card: 0 6px 20px rgba(43, 36, 32, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink-primary);
+      background:
+        radial-gradient(circle at 12% 0%, #fcf9f5 0%, rgba(252, 249, 245, 0) 46%),
+        radial-gradient(circle at 92% 18%, #efe5da 0%, rgba(239, 229, 218, 0) 42%),
+        var(--bg-canvas);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 28px 52px;
+    }
+
+    /* Cabeçalho editorial assimétrico (sem caixa pesada) */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 36px;
+    }
+
+    .masthead-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: clamp(2.05rem, 3.8vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: 0.055em;
+      color: var(--ink-primary);
+    }
+
+    .masthead-sub {
+      margin: 10px 0 0;
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .masthead-metrics {
+      display: flex;
+      gap: 28px;
+      padding-bottom: 4px;
+      text-align: right;
+    }
+
+    .meta-stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .meta-stat-val {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 1.55rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Grade principal assimétrica: simulador focado + gráfico amplo */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* Superfície focal do Simulador */
+    .simulator-panel {
+      background: linear-gradient(165deg, var(--surface-pearl) 0%, var(--surface-blush) 100%);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 1.65rem;
+      letter-spacing: 0.045em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .section-lead {
+      margin: 6px 0 20px;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .control-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .temp-input-group {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      background: var(--surface-pearl);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px 12px 4px 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .temp-input-group:focus-within {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(158, 123, 86, 0.16);
+    }
+
+    .temp-input-group.is-invalid {
+      border-color: var(--alert-accent);
+      background: var(--alert-bg);
+      box-shadow: 0 0 0 3px rgba(168, 56, 56, 0.14);
+    }
+
+    .temp-input {
+      width: 78px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 1.32rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .temp-unit {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .slider-track-box {
+      margin: 14px 0 4px;
+    }
+
+    .temp-slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8cdbf 0%, #dfc9ae 50%, #dfb4af 100%);
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .temp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-espresso);
+      border: 3px solid var(--surface-pearl);
+      box-shadow: 0 2px 8px rgba(43, 36, 32, 0.28);
+      cursor: grab;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .temp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+      background: var(--accent-gold);
+    }
+
+    .temp-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-espresso);
+      border: 3px solid var(--surface-pearl);
+      box-shadow: 0 2px 8px rgba(43, 36, 32, 0.28);
+      cursor: grab;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .validation-msg {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--alert-ink);
+    }
+
+    .validation-msg:empty {
+      display: none;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 252, 248, 0.78);
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--ink-primary);
+      background: var(--surface-pearl);
+    }
+
+    /* Bloco de leitura principal (hierarquia destacada para P%) */
+    .readout-divider {
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 20px 0 18px;
+    }
+
+    .readout-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .prob-caption {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .prob-display {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 3.1rem;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .z-box {
+      text-align: right;
+    }
+
+    .z-display {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .prob-gauge {
+      margin-top: 14px;
+    }
+
+    .prob-gauge-track {
+      position: relative;
+      height: 8px;
+      background: rgba(43, 36, 32, 0.08);
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .prob-gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s ease, background-color 0.2s ease;
+      width: 0%;
+    }
+
+    .prob-gauge-cutoff {
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--surface-espresso);
+    }
+
+    .prob-gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .status-card {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .status-card.is-normal {
+      background: var(--normal-bg);
+      border-color: var(--normal-border);
+      color: var(--normal-ink);
+    }
+
+    .status-card.is-alert {
+      background: var(--alert-bg);
+      border-color: var(--alert-border);
+      color: var(--alert-ink);
+    }
+
+    .status-indicator {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .status-card.is-normal .status-indicator {
+      background: var(--normal-accent);
+      box-shadow: 0 0 0 4px rgba(61, 122, 91, 0.18);
+    }
+
+    .status-card.is-alert .status-indicator {
+      background: var(--alert-accent);
+      box-shadow: 0 0 0 4px rgba(168, 56, 56, 0.2);
+      animation: pulseAlert 1.6s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(168, 56, 56, 0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(168, 56, 56, 0.06); }
+    }
+
+    .status-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .status-desc {
+      font-size: 0.81rem;
+      margin-top: 3px;
+      opacity: 0.92;
+    }
+
+    /* Superfície do Gráfico (clara, ampla, moldura sutil) */
+    .chart-panel {
+      background: var(--surface-pearl);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 26px 28px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .chart-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-range-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-espresso);
+      color: var(--ink-ivory);
+      border: 1px solid var(--accent-gold);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      box-shadow: 0 10px 24px rgba(43, 36, 32, 0.24);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 2.5px;
+      background: var(--curve-ink);
+      border-radius: 2px;
+    }
+
+    .legend-dash {
+      width: 20px;
+      height: 0;
+      border-top: 2px dashed var(--ink-muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-instruction {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Faixa de Contraste Nobre: Parâmetros do Modelo Ajustado */
+    .model-band {
+      margin-top: 40px;
+      background: linear-gradient(125deg, var(--surface-espresso) 0%, var(--surface-espresso-soft) 100%);
+      color: var(--ink-ivory);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.2fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .model-band .section-eyebrow {
+      color: var(--ink-champagne);
+    }
+
+    .model-band .section-title {
+      color: var(--ink-ivory);
+      font-size: 1.55rem;
+    }
+
+    .model-band-note {
+      margin: 8px 0 0;
+      font-size: 0.84rem;
+      color: #d6ccc1;
+      line-height: 1.55;
+    }
+
+    .coef-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 0 20px;
+      border-left: 1px solid rgba(222, 195, 159, 0.22);
+      border-right: 1px solid rgba(222, 195, 159, 0.22);
+    }
+
+    .coef-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c5b8aa;
+    }
+
+    .coef-value {
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 1.72rem;
+      letter-spacing: 0.01em;
+      color: var(--ink-champagne);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .coef-unit {
+      font-size: 0.75rem;
+      color: #b5a799;
+      margin-top: 2px;
+    }
+
+    .equation-panel {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #ebe3d9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .equation-line strong {
+      color: var(--ink-champagne);
+      font-weight: 600;
+    }
+
+    .equation-fitted {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(222, 195, 159, 0.2);
+      color: var(--ink-ivory);
+      font-weight: 600;
+    }
+
+    /* Seção inferior: Tabela editorial aberta + Resumo final */
+    .records-section {
+      margin-top: 44px;
+    }
+
+    .records-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .records-source {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .table-surface {
+      background: var(--surface-pearl);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      background: var(--bg-silk);
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #efe9e0;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fbf8f4;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-blush);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      color: var(--ink-primary);
+    }
+
+    .point-id {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .state-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .state-pill.zero {
+      background: var(--normal-bg);
+      color: var(--normal-ink);
+      border: 1px solid var(--normal-border);
+    }
+
+    .state-pill.one {
+      background: var(--alert-bg);
+      color: var(--alert-ink);
+      border: 1px solid var(--alert-border);
+    }
+
+    /* Rodapé de encerramento exigido */
+    .closing-summary {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 24px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .closing-highlight {
+      color: var(--ink-primary);
+      font-weight: 600;
+      background: var(--bg-silk);
+      border: 1px solid var(--border-hairline);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .model-band {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .coef-pair {
+        padding: 16px 0;
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid rgba(222, 195, 159, 0.22);
+        border-bottom: 1px solid rgba(222, 195, 159, 0.22);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 24px 16px 40px;
+      }
+      .masthead {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .masthead-metrics {
+        text-align: left;
+      }
+      .prob-display {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Topo editorial assimétrico -->
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker">Manutenção Preditiva · Monitoramento Térmico</div>
+        <h1>Alerta de Falha de Motores</h1>
+        <p class="masthead-sub">
+          Estimativa de probabilidade de falha por regressão logística a partir das medições de temperatura (°C) e estado operacional dos motores.
+        </p>
+      </div>
+      <div class="masthead-metrics">
+        <div>
+          <div class="meta-stat-label">Amostra</div>
+          <div class="meta-stat-val">12 Pontos</div>
+        </div>
+        <div>
+          <div class="meta-stat-label">Corte de Alarme</div>
+          <div class="meta-stat-val" id="header-t50">—</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bloco principal: Simulador (esquerda) + Curva Sigmoide (direita) -->
+    <main class="workspace-grid">
+      <!-- Item 2: Simulador de Temperatura -->
+      <section class="simulator-panel" aria-labelledby="sim-title">
+        <div>
+          <div class="section-eyebrow">Operação</div>
+          <h2 class="section-title" id="sim-title">Simulação de Temperatura</h2>
+          <p class="section-lead">
+            Informe ou deslize a temperatura medida no motor (40 °C a 120 °C) para avaliar o risco de parada.
+          </p>
+
+          <div class="control-header">
+            <label class="control-label" for="temp-input">Temperatura do motor</label>
+            <div class="temp-input-group" id="temp-input-group">
+              <input
+                type="number"
+                id="temp-input"
+                class="temp-input"
+                min="40"
+                max="120"
+                step="0.1"
+                value="75"
+                aria-describedby="temp-error"
+              />
+              <span class="temp-unit">°C</span>
+            </div>
+          </div>
+
+          <div class="slider-track-box">
+            <input
+              type="range"
+              id="temp-slider"
+              class="temp-slider"
+              min="40"
+              max="120"
+              step="0.1"
+              value="75"
+              aria-label="Controle deslizante de temperatura entre 40 e 120 graus Celsius"
+            />
+            <div class="slider-ticks">
+              <span>40 °C</span>
+              <span>60 °C</span>
+              <span>80 °C</span>
+              <span>100 °C</span>
+              <span>120 °C</span>
+            </div>
+          </div>
+
+          <div id="temp-error" class="validation-msg" role="alert" aria-live="polite"></div>
+
+          <div class="presets-row" aria-label="Temperaturas de referência">
+            <button type="button" class="preset-btn" data-temp="55">55 °C</button>
+            <button type="button" class="preset-btn" data-temp="74">74 °C</button>
+            <button type="button" class="preset-btn" id="preset-t50">Corte 50%</button>
+            <button type="button" class="preset-btn" data-temp="90">90 °C</button>
+            <button type="button" class="preset-btn" data-temp="110">110 °C</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="readout-divider"></div>
+
+          <div class="readout-hero">
+            <div>
+              <div class="prob-caption">Probabilidade de falha (P)</div>
+              <div class="prob-display" id="out-prob">—</div>
+            </div>
+            <div class="z-box">
+              <div class="prob-caption">Índice linear z</div>
+              <div class="z-display" id="out-z">—</div>
+            </div>
+          </div>
+
+          <div class="prob-gauge">
+            <div class="prob-gauge-track">
+              <div class="prob-gauge-fill" id="prob-bar-fill"></div>
+              <div class="prob-gauge-cutoff" title="Corte padrão de 50%"></div>
+            </div>
+            <div class="prob-gauge-labels">
+              <span>0%</span>
+              <span>Corte 50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="status-card is-normal" id="status-banner" role="status" aria-live="polite">
+            <div class="status-indicator" aria-hidden="true"></div>
+            <div>
+              <div class="status-title" id="status-text">Operação Normal</div>
+              <div class="status-desc" id="status-desc">Abaixo do corte de 50% — manter operação padrão.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Item 3: Gráfico da Curva em "S" (Sigmoide) -->
+      <section class="chart-panel" aria-labelledby="chart-title">
+        <div class="chart-top">
+          <div>
+            <div class="section-eyebrow">Comportamento Logístico</div>
+            <h2 class="section-title" id="chart-title">Curva de Probabilidade em S</h2>
+          </div>
+          <span class="chart-range-note">Faixa de operação: 40 °C a 120 °C · Limite de corte: 50%</span>
+        </div>
+
+        <div class="chart-stage">
+          <svg
+            id="sigmoid-svg"
+            class="chart-svg"
+            viewBox="0 0 800 450"
+            role="img"
+            aria-label="Gráfico da curva sigmoide de probabilidade de falha em função da temperatura"
+          ></svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <div class="chart-footer-bar">
+          <div class="chart-legend">
+            <span class="legend-item">
+              <span class="legend-line"></span>
+              Curva P(x)
+            </span>
+            <span class="legend-item">
+              <span class="legend-dash"></span>
+              Corte 50%
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" style="background:#3d7a5b; border:2px solid #fffcf8; box-shadow:0 0 0 1px #3d7a5b;"></span>
+              Estado 0 (Inativo)
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" style="background:#a83838; border:2px solid #fffcf8; box-shadow:0 0 0 1px #a83838;"></span>
+              Estado 1 (Falha)
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" style="background:#c59b6d; border:2px solid #2b2420;"></span>
+              Temperatura simulada
+            </span>
+          </div>
+          <span class="chart-instruction">Clique no gráfico para simular ou passe o cursor em M01–M12.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Item 1: Faixa de alto contraste com os parâmetros ajustados do modelo -->
+    <section class="model-band" aria-labelledby="model-title">
+      <div>
+        <div class="section-eyebrow">Calibração Matemática</div>
+        <h2 class="section-title" id="model-title">Modelo de Regressão Logística</h2>
+        <p class="model-band-note" id="model-meta">
+          Ajustado por Máxima Verossimilhança sobre os 12 registros brutos (M01 a M12), desconsiderando colunas descritivas e linha de média.
+        </p>
+      </div>
+
+      <div class="coef-pair">
+        <div>
+          <div class="coef-label">Coeficiente a</div>
+          <div class="coef-value" id="param-a">—</div>
+          <div class="coef-unit">Inclinação (°C⁻¹)</div>
+        </div>
+        <div>
+          <div class="coef-label">Intercepto b</div>
+          <div class="coef-value" id="param-b">—</div>
+          <div class="coef-unit">Termo constante</div>
+        </div>
+      </div>
+
+      <div class="equation-panel">
+        <div class="equation-line"><strong>Reta de decisão:</strong> z = a · x + b</div>
+        <div class="equation-line"><strong>Função sigmoide:</strong> P = 1 / (1 + e<sup>−z</sup>)</div>
+        <div class="equation-fitted" id="live-eq-box">Equação ajustada: calculando...</div>
+      </div>
+    </section>
+
+    <!-- Tabela de dados brutos e classificação -->
+    <section class="records-section" aria-labelledby="table-title">
+      <div class="records-header">
+        <div>
+          <div class="section-eyebrow">Base Histórica</div>
+          <h2 class="section-title" id="table-title">Leituras Utilizadas no Ajuste (M01 a M12)</h2>
+        </div>
+        <span class="records-source">Origem: grafico_temperatura_estado.xlsx (12 pontos)</span>
+      </div>
+
+      <div class="table-surface">
+        <table>
+          <thead>
+            <tr>
+              <th>Motor / Ponto</th>
+              <th class="num">Temperatura</th>
+              <th>Estado Observado</th>
+              <th class="num">Valor z</th>
+              <th class="num">Probabilidade (P)</th>
+              <th>Diagnóstico do Modelo (Corte 50%)</th>
+            </tr>
+          </thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Resumo final obrigatório -->
+    <footer class="closing-summary">
+      <div>
+        Equação ajustada: <span class="closing-highlight" id="footer-equation">—</span>
+      </div>
+      <div>
+        Pontos utilizados no ajuste: <span class="closing-highlight" id="footer-points">12 pontos (M01 a M12)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 12 pontos extraídos de grafico_temperatura_estado.xlsx (M01 a M12)
+      const DATASET = [
+        { id: "M01", temp: 45, state: 0 },
+        { id: "M02", temp: 52, state: 0 },
+        { id: "M03", temp: 60, state: 0 },
+        { id: "M04", temp: 68, state: 0 },
+        { id: "M05", temp: 74, state: 0 },
+        { id: "M06", temp: 78, state: 1 },
+        { id: "M07", temp: 82, state: 0 },
+        { id: "M08", temp: 85, state: 1 },
+        { id: "M09", temp: 92, state: 1 },
+        { id: "M10", temp: 98, state: 1 },
+        { id: "M11", temp: 105, state: 1 },
+        { id: "M12", temp: 112, state: 1 }
+      ];
+
+      const MIN_TEMP = 40;
+      const MAX_TEMP = 120;
+      const THRESHOLD = 0.5;
+
+      function sigmoid(z) {
+        if (z >= 0) {
+          const ez = Math.exp(-z);
+          return 1 / (1 + ez);
+        }
+        const ez = Math.exp(z);
+        return ez / (1 + ez);
+      }
+
+      /**
+       * Ajuste por Máxima Verossimilhança via Newton-Raphson (IRLS)
+       * com padronização interna da variável x para estabilidade numérica.
+       */
+      function fitLogisticRegression(points) {
+        const n = points.length;
+        const meanX = points.reduce((acc, pt) => acc + pt.temp, 0) / n;
+        const varianceX = points.reduce((acc, pt) => acc + Math.pow(pt.temp - meanX, 2), 0) / n;
+        const stdX = Math.sqrt(varianceX) || 1;
+
+        const scaled = points.map((pt) => ({
+          x: (pt.temp - meanX) / stdX,
+          y: pt.state
+        }));
+
+        let w1 = 0;
+        let w0 = 0;
+        let iterations = 0;
+        const maxIter = 50;
+        const tol = 1e-12;
+
+        for (let iter = 1; iter <= maxIter; iter++) {
+          iterations = iter;
+          let g1 = 0;
+          let g0 = 0;
+          let h11 = 0;
+          let h10 = 0;
+          let h00 = 0;
+
+          for (let i = 0; i < n; i++) {
+            const x = scaled[i].x;
+            const y = scaled[i].y;
+            const p = sigmoid(w1 * x + w0);
+            const weight = Math.max(p * (1 - p), 1e-12);
+
+            g1 += (y - p) * x;
+            g0 += y - p;
+
+            h11 += weight * x * x;
+            h10 += weight * x;
+            h00 += weight;
+          }
+
+          const det = h11 * h00 - h10 * h10;
+          if (Math.abs(det) < 1e-15) break;
+
+          const dw1 = (h00 * g1 - h10 * g0) / det;
+          const dw0 = (-h10 * g1 + h11 * g0) / det;
+
+          w1 += dw1;
+          w0 += dw0;
+
+          if (Math.abs(dw1) < tol && Math.abs(dw0) < tol) {
+            break;
+          }
+        }
+
+        const a = w1 / stdX;
+        const b = w0 - (w1 * meanX) / stdX;
+
+        return {
+          a,
+          b,
+          t50: -b / a,
+          iterations,
+          n
+        };
+      }
+
+      const model = fitLogisticRegression(DATASET);
+
+      function predict(temp) {
+        const z = model.a * temp + model.b;
+        const p = sigmoid(z);
+        return { z, p };
+      }
+
+      const fmt1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const fmt2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmt4 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+      const fmt6 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 6, maximumFractionDigits: 6 });
+
+      // Referências DOM
+      const headerT50 = document.getElementById("header-t50");
+      const tempInputGroup = document.getElementById("temp-input-group");
+      const tempInput = document.getElementById("temp-input");
+      const tempSlider = document.getElementById("temp-slider");
+      const tempError = document.getElementById("temp-error");
+      const outZ = document.getElementById("out-z");
+      const outProb = document.getElementById("out-prob");
+      const probBarFill = document.getElementById("prob-bar-fill");
+      const statusBanner = document.getElementById("status-banner");
+      const statusText = document.getElementById("status-text");
+      const statusDesc = document.getElementById("status-desc");
+
+      const paramAEl = document.getElementById("param-a");
+      const paramBEl = document.getElementById("param-b");
+      const liveEqBox = document.getElementById("live-eq-box");
+      const modelMeta = document.getElementById("model-meta");
+      const footerEquation = document.getElementById("footer-equation");
+      const footerPoints = document.getElementById("footer-points");
+      const presetT50Btn = document.getElementById("preset-t50");
+
+      const svg = document.getElementById("sigmoid-svg");
+      const tooltip = document.getElementById("chart-tooltip");
+      const tableBody = document.getElementById("data-table-body");
+
+      // Preenche parâmetros ajustados
+      headerT50.textContent = `${fmt1.format(model.t50)} °C`;
+      paramAEl.textContent = fmt6.format(model.a);
+      paramBEl.textContent = fmt6.format(model.b);
+
+      const signB = model.b >= 0 ? "+" : "−";
+      const absB4 = fmt4.format(Math.abs(model.b));
+      const eqZ = `z = ${fmt4.format(model.a)} · x ${signB} ${absB4}`;
+      const eqP = `P(x) = 1 / (1 + e^−(${fmt4.format(model.a)} · x ${signB} ${absB4}))`;
+
+      liveEqBox.textContent = `Equação ajustada: ${eqZ}`;
+      modelMeta.textContent =
+        `Ajustado por Máxima Verossimilhança (Newton-Raphson, ${model.iterations} iterações) ` +
+        `sobre os ${model.n} pontos reais de temperatura e estado, com transição de corte (50%) em ${fmt2.format(model.t50)} °C.`;
+
+      footerEquation.textContent = `${eqZ}  |  ${eqP}`;
+      footerPoints.textContent = `${model.n} pontos (M01 a M12)`;
+      presetT50Btn.dataset.temp = model.t50.toFixed(2);
+      presetT50Btn.textContent = `Corte (${fmt1.format(model.t50)} °C)`;
+
+      // Preenche tabela histórica
+      function renderTable() {
+        tableBody.innerHTML = DATASET.map((pt) => {
+          const { z, p } = predict(pt.temp);
+          const isAlert = p >= THRESHOLD;
+          const stateChip = pt.state === 1
+            ? `<span class="state-pill one">1 — Ativo / Falha</span>`
+            : `<span class="state-pill zero">0 — Inativo</span>`;
+          const diagnosis = isAlert ? "Alerta: Risco de Falha" : "Operação Normal";
+          const diagColor = isAlert ? "#842b2b" : "#27533d";
+
+          return `
+            <tr>
+              <td class="point-id">${pt.id}</td>
+              <td class="num">${pt.temp} °C</td>
+              <td>${stateChip}</td>
+              <td class="num">${(z >= 0 ? "+" : "") + fmt4.format(z)}</td>
+              <td class="num"><strong>${fmt2.format(p * 100)}%</strong></td>
+              <td style="color:${diagColor}; font-weight:600;">${diagnosis}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+      renderTable();
+
+      // Geometria do SVG
+      const SVG_W = 800;
+      const SVG_H = 450;
+      const MARGIN = { top: 24, right: 26, bottom: 54, left: 72 };
+      const PLOT_W = SVG_W - MARGIN.left - MARGIN.right;
+      const PLOT_H = SVG_H - MARGIN.top - MARGIN.bottom;
+
+      function xToPx(temp) {
+        return MARGIN.left + ((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * PLOT_W;
+      }
+
+      function yToPx(prob) {
+        return MARGIN.top + (1 - prob) * PLOT_H;
+      }
+
+      function pxToTemp(px) {
+        return MIN_TEMP + ((px - MARGIN.left) / PLOT_W) * (MAX_TEMP - MIN_TEMP);
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      let opGroup, opGuideV, opGuideH, opDotOuter, opDotInner, opLabelBg, opLabelText;
+
+      function buildChart() {
+        svg.innerHTML = "";
+
+        const defs = svgEl("defs");
+        const clip = svgEl("clipPath", { id: "plot-clip" });
+        clip.appendChild(svgEl("rect", { x: MARGIN.left, y: MARGIN.top, width: PLOT_W, height: PLOT_H }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Faixas sutis pastel: risco (>=50%) e operação normal (<50%)
+        const y50 = yToPx(0.5);
+        svg.appendChild(svgEl("rect", {
+          x: MARGIN.left,
+          y: MARGIN.top,
+          width: PLOT_W,
+          height: y50 - MARGIN.top,
+          fill: "#a83838",
+          "fill-opacity": "0.04"
+        }));
+        svg.appendChild(svgEl("rect", {
+          x: MARGIN.left,
+          y: y50,
+          width: PLOT_W,
+          height: MARGIN.top + PLOT_H - y50,
+          fill: "#3d7a5b",
+          "fill-opacity": "0.045"
+        }));
+
+        // Linhas horizontais de grade
+        [0, 0.25, 0.5, 0.75, 1].forEach((val) => {
+          const py = yToPx(val);
+          const is50 = val === 0.5;
+          svg.appendChild(svgEl("line", {
+            x1: MARGIN.left,
+            y1: py,
+            x2: MARGIN.left + PLOT_W,
+            y2: py,
+            stroke: is50 ? "#5c5149" : "#ebe4da",
+            "stroke-width": is50 ? "1.6" : "1",
+            "stroke-dasharray": is50 ? "6 5" : "none"
+          }));
+
+          const lbl = svgEl("text", {
+            x: MARGIN.left - 10,
+            y: py + 4,
+            "text-anchor": "end",
+            "font-size": "11.5",
+            "font-weight": is50 ? "700" : "500",
+            fill: is50 ? "#241e1a" : "#86796e"
+          });
+          lbl.textContent = `${Math.round(val * 100)}%`;
+          svg.appendChild(lbl);
+        });
+
+        // Etiqueta da linha de corte em 50%
+        svg.appendChild(svgEl("rect", {
+          x: MARGIN.left + 12,
+          y: y50 - 22,
+          width: 120,
+          height: 18,
+          rx: 4,
+          fill: "#fffcf8",
+          stroke: "#cbbda9",
+          "stroke-width": "1"
+        }));
+        const cutTag = svgEl("text", {
+          x: MARGIN.left + 72,
+          y: y50 - 9,
+          "text-anchor": "middle",
+          "font-size": "10.5",
+          "font-weight": "700",
+          fill: "#2b2420"
+        });
+        cutTag.textContent = "Corte padrão: 50%";
+        svg.appendChild(cutTag);
+
+        // Linhas verticais de temperatura (40 a 120 °C)
+        for (let t = 40; t <= 120; t += 10) {
+          const px = xToPx(t);
+          svg.appendChild(svgEl("line", {
+            x1: px,
+            y1: MARGIN.top,
+            x2: px,
+            y2: MARGIN.top + PLOT_H,
+            stroke: "#ebe4da",
+            "stroke-width": "1"
+          }));
+
+          const lbl = svgEl("text", {
+            x: px,
+            y: MARGIN.top + PLOT_H + 20,
+            "text-anchor": "middle",
+            "font-size": "11.5",
+            "font-weight": "500",
+            fill: "#86796e"
+          });
+          lbl.textContent = `${t}°C`;
+          svg.appendChild(lbl);
+        }
+
+        // Moldura fina da área de plotagem
+        svg.appendChild(svgEl("rect", {
+          x: MARGIN.left,
+          y: MARGIN.top,
+          width: PLOT_W,
+          height: PLOT_H,
+          fill: "none",
+          stroke: "#cbbda9",
+          "stroke-width": "1.2"
+        }));
+
+        // Títulos dos eixos
+        const xAxisLabel = svgEl("text", {
+          x: MARGIN.left + PLOT_W / 2,
+          y: SVG_H - 11,
+          "text-anchor": "middle",
+          "font-size": "12.5",
+          "font-weight": "600",
+          fill: "#5c5149"
+        });
+        xAxisLabel.textContent = "Temperatura do motor (°C)";
+        svg.appendChild(xAxisLabel);
+
+        const yAxisLabel = svgEl("text", {
+          x: 20,
+          y: MARGIN.top + PLOT_H / 2,
+          "text-anchor": "middle",
+          "font-size": "12.5",
+          "font-weight": "600",
+          fill: "#5c5149",
+          transform: `rotate(-90 20 ${MARGIN.top + PLOT_H / 2})`
+        });
+        yAxisLabel.textContent = "Probabilidade de falha P / Estado real";
+        svg.appendChild(yAxisLabel);
+
+        // Curva sigmoide contínua
+        const pathParts = [];
+        for (let t = MIN_TEMP; t <= MAX_TEMP + 1e-9; t += 0.5) {
+          const { p } = predict(t);
+          const cmd = pathParts.length === 0 ? "M" : "L";
+          pathParts.push(`${cmd}${xToPx(t).toFixed(2)},${yToPx(p).toFixed(2)}`);
+        }
+        svg.appendChild(svgEl("path", {
+          d: pathParts.join(" "),
+          fill: "none",
+          stroke: "#344e4a",
+          "stroke-width": "3",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "clip-path": "url(#plot-clip)"
+        }));
+
+        // Guia sutil de T50
+        const x50 = xToPx(model.t50);
+        svg.appendChild(svgEl("line", {
+          x1: x50,
+          y1: y50,
+          x2: x50,
+          y2: MARGIN.top + PLOT_H,
+          stroke: "#cbbda9",
+          "stroke-width": "1",
+          "stroke-dasharray": "3 3"
+        }));
+
+        // 12 pontos reais (M01 a M12)
+        const pointsGroup = svgEl("g");
+        DATASET.forEach((pt) => {
+          const cx = xToPx(pt.temp);
+          const cy = yToPx(pt.state);
+          const fillColor = pt.state === 1 ? "#a83838" : "#3d7a5b";
+
+          const circle = svgEl("circle", {
+            cx,
+            cy,
+            r: "6.5",
+            fill: fillColor,
+            stroke: "#fffcf8",
+            "stroke-width": "2",
+            style: "cursor: pointer;"
+          });
+
+          const yOffset = pt.state === 1 ? 21 : -13;
+          const ptLabel = svgEl("text", {
+            x: cx,
+            y: cy + yOffset,
+            "text-anchor": "middle",
+            "font-size": "10.5",
+            "font-weight": "700",
+            fill: "#241e1a",
+            stroke: "#fffcf8",
+            "stroke-width": "3.5",
+            "paint-order": "stroke",
+            "stroke-linejoin": "round",
+            "pointer-events": "none"
+          });
+          ptLabel.textContent = pt.id;
+
+          circle.addEventListener("mouseenter", () => showPointTooltip(pt, cx, cy));
+          circle.addEventListener("mouseleave", hideTooltip);
+          circle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setTemperature(pt.temp);
+          });
+
+          pointsGroup.appendChild(circle);
+          pointsGroup.appendChild(ptLabel);
+        });
+        svg.appendChild(pointsGroup);
+
+        // Marcador do operador em tempo real (ouro champanhe + espresso)
+        opGroup = svgEl("g", { "pointer-events": "none" });
+        opGuideV = svgEl("line", {
+          stroke: "#9e7b56",
+          "stroke-width": "1.5",
+          "stroke-dasharray": "5 4"
+        });
+        opGuideH = svgEl("line", {
+          stroke: "#9e7b56",
+          "stroke-width": "1.5",
+          "stroke-dasharray": "5 4"
+        });
+        opDotOuter = svgEl("circle", {
+          r: "12.5",
+          fill: "#c59b6d",
+          "fill-opacity": "0.28"
+        });
+        opDotInner = svgEl("circle", {
+          r: "7",
+          fill: "#c59b6d",
+          stroke: "#2b2420",
+          "stroke-width": "2.4"
+        });
+        opLabelBg = svgEl("rect", {
+          height: "24",
+          rx: "6",
+          fill: "#2b2420",
+          stroke: "#c59b6d",
+          "stroke-width": "1.3"
+        });
+        opLabelText = svgEl("text", {
+          "font-size": "11.5",
+          "font-weight": "600",
+          fill: "#faf6f0"
+        });
+
+        opGroup.appendChild(opGuideV);
+        opGroup.appendChild(opGuideH);
+        opGroup.appendChild(opDotOuter);
+        opGroup.appendChild(opDotInner);
+        opGroup.appendChild(opLabelBg);
+        opGroup.appendChild(opLabelText);
+        svg.appendChild(opGroup);
+      }
+
+      function showPointTooltip(pt, cx, cy) {
+        const { p } = predict(pt.temp);
+        const stateText = pt.state === 1 ? "1 (Falha / Ativo)" : "0 (Inativo)";
+        tooltip.innerHTML = `
+          <div><strong>${pt.id}</strong> — ${pt.temp} °C</div>
+          <div>Estado observado: <strong>${stateText}</strong></div>
+          <div>Probabilidade estimada: <strong>${fmt2.format(p * 100)}%</strong></div>
+        `;
+        const rect = svg.getBoundingClientRect();
+        tooltip.style.left = `${(cx / SVG_W) * rect.width}px`;
+        tooltip.style.top = `${(cy / SVG_H) * rect.height}px`;
+        tooltip.classList.add("visible");
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+      }
+
+      svg.addEventListener("click", (event) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = (event.clientX - rect.left) * (SVG_W / rect.width);
+        if (svgX >= MARGIN.left && svgX <= MARGIN.left + PLOT_W) {
+          const clickedTemp = Math.round(pxToTemp(svgX) * 10) / 10;
+          const clamped = Math.min(MAX_TEMP, Math.max(MIN_TEMP, clickedTemp));
+          setTemperature(clamped);
+        }
+      });
+
+      function updateChartMarker(temp, prob) {
+        const cx = xToPx(temp);
+        const cy = yToPx(prob);
+
+        opGuideV.setAttribute("x1", cx);
+        opGuideV.setAttribute("y1", cy);
+        opGuideV.setAttribute("x2", cx);
+        opGuideV.setAttribute("y2", MARGIN.top + PLOT_H);
+
+        opGuideH.setAttribute("x1", MARGIN.left);
+        opGuideH.setAttribute("y1", cy);
+        opGuideH.setAttribute("x2", cx);
+        opGuideH.setAttribute("y2", cy);
+
+        opDotOuter.setAttribute("cx", cx);
+        opDotOuter.setAttribute("cy", cy);
+        opDotInner.setAttribute("cx", cx);
+        opDotInner.setAttribute("cy", cy);
+
+        const labelStr = `${fmt1.format(temp)} °C | ${fmt1.format(prob * 100)}%`;
+        opLabelText.textContent = labelStr;
+
+        const boxW = Math.max(108, labelStr.length * 7.2 + 16);
+        let boxX = cx + 12;
+        if (boxX + boxW > MARGIN.left + PLOT_W - 4) {
+          boxX = cx - boxW - 12;
+        }
+        let boxY = cy - 30;
+        if (boxY < MARGIN.top + 4) {
+          boxY = cy + 12;
+        }
+
+        opLabelBg.setAttribute("x", boxX);
+        opLabelBg.setAttribute("y", boxY);
+        opLabelBg.setAttribute("width", boxW);
+
+        opLabelText.setAttribute("x", boxX + boxW / 2);
+        opLabelText.setAttribute("y", boxY + 16);
+        opLabelText.setAttribute("text-anchor", "middle");
+      }
+
+      let currentValidTemp = 75;
+
+      function applySimulation(temp) {
+        currentValidTemp = temp;
+        const { z, p } = predict(temp);
+        const probPct = p * 100;
+        const isAlert = p >= THRESHOLD;
+
+        outZ.textContent = (z >= 0 ? "+" : "") + fmt4.format(z);
+        outProb.textContent = `${fmt2.format(probPct)}%`;
+
+        probBarFill.style.width = `${Math.min(100, Math.max(0, probPct)).toFixed(2)}%`;
+        probBarFill.style.backgroundColor = isAlert ? "#a83838" : "#3d7a5b";
+
+        if (isAlert) {
+          statusBanner.classList.remove("is-normal");
+          statusBanner.classList.add("is-alert");
+          statusText.textContent = "Alerta: Risco de Falha";
+          statusDesc.textContent = `Probabilidade (${fmt2.format(probPct)}%) igual ou acima do corte de 50% — programar inspeção preventiva.`;
+        } else {
+          statusBanner.classList.remove("is-alert");
+          statusBanner.classList.add("is-normal");
+          statusText.textContent = "Operação Normal";
+          statusDesc.textContent = `Probabilidade (${fmt2.format(probPct)}%) abaixo do corte de 50% — manter rotina padrão.`;
+        }
+
+        updateChartMarker(temp, p);
+      }
+
+      function clearValidationError() {
+        tempInputGroup.classList.remove("is-invalid");
+        tempError.textContent = "";
+      }
+
+      function showValidationError(message) {
+        tempInputGroup.classList.add("is-invalid");
+        tempError.textContent = message;
+      }
+
+      function setTemperature(temp) {
+        const clamped = Math.min(MAX_TEMP, Math.max(MIN_TEMP, Number(temp)));
+        tempInput.value = String(clamped);
+        tempSlider.value = String(clamped);
+        clearValidationError();
+        applySimulation(clamped);
+      }
+
+      tempSlider.addEventListener("input", () => {
+        const val = parseFloat(tempSlider.value);
+        if (Number.isFinite(val)) {
+          tempInput.value = String(val);
+          clearValidationError();
+          applySimulation(val);
+        }
+      });
+
+      tempInput.addEventListener("input", () => {
+        const raw = tempInput.value.trim();
+
+        if (tempInput.validity && tempInput.validity.badInput) {
+          showValidationError("Entrada inválida. Digite um valor numérico entre 40 °C e 120 °C.");
+          return;
+        }
+
+        if (raw === "") {
+          showValidationError("Campo vazio. Informe uma temperatura entre 40 °C e 120 °C.");
+          return;
+        }
+
+        const parsed = Number(raw.replace(",", "."));
+        if (!Number.isFinite(parsed)) {
+          showValidationError("Valor inválido. Informe um número entre 40 °C e 120 °C.");
+          return;
+        }
+
+        if (parsed < MIN_TEMP || parsed > MAX_TEMP) {
+          showValidationError(`Valor fora da faixa operacional (${MIN_TEMP} °C a ${MAX_TEMP} °C).`);
+          return;
+        }
+
+        clearValidationError();
+        tempSlider.value = String(parsed);
+        applySimulation(parsed);
+      });
+
+      function normalizeInputOnCommit() {
+        const raw = tempInput.value.trim();
+        if ((tempInput.validity && tempInput.validity.badInput) || raw === "") {
+          tempInput.value = String(currentValidTemp);
+          tempSlider.value = String(currentValidTemp);
+          clearValidationError();
+          return;
+        }
+
+        const parsed = Number(raw.replace(",", "."));
+        if (!Number.isFinite(parsed)) {
+          tempInput.value = String(currentValidTemp);
+          tempSlider.value = String(currentValidTemp);
+          clearValidationError();
+          return;
+        }
+
+        const clamped = Math.min(MAX_TEMP, Math.max(MIN_TEMP, parsed));
+        tempInput.value = String(clamped);
+        tempSlider.value = String(clamped);
+        clearValidationError();
+        applySimulation(clamped);
+      }
+
+      tempInput.addEventListener("blur", normalizeInputOnCommit);
+      tempInput.addEventListener("change", normalizeInputOnCommit);
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = parseFloat(btn.dataset.temp);
+          if (Number.isFinite(t)) {
+            setTemperature(t);
+          }
+        });
+      });
+
+      buildChart();
+      setTemperature(75);
+    })();
+  </script>
+</body>
+</html>
